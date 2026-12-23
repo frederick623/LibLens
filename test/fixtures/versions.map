@@ -1,0 +1,4 @@
+LENS_1.0 {
+    global: public_total; exported_count;
+    local: *;
+};

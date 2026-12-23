@@ -1,0 +1,35 @@
+{
+  "name": "liblens",
+  "displayName": "LibLens",
+  "publisher": "local-tools",
+  "version": "1.4.0",
+  "description": "Browse functions and symbols in ELF libraries and static archives, without loading them.",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "main": "./src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["workspace"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "customEditors": [{
+      "viewType": "liblens.preview",
+      "displayName": "LibLens Symbol Preview",
+      "priority": "default",
+      "selector": [
+        { "filenamePattern": "*.so" },
+        { "filenamePattern": "*.so.[0-9]*" },
+        { "filenamePattern": "*.a" }
+      ]
+    }],
+    "commands": [
+      { "command": "liblens.inspect", "category": "LibLens", "title": "Inspect Library" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "liblens.inspect", "when": "!explorerResourceIsFolder && resourceFilename =~ /\\.(a|so(\\.[0-9]+)*)$/", "group": "navigation@9" }
+      ]
+    }
+  },
+  "scripts": { "test": "node --test test/inspect.test.js test/probe.test.js test/preview.test.js test/demangle.test.js", "package": "vsce package --no-dependencies --allow-missing-repository --skip-license" },
+  "files": ["src", "README.MD"]
+}

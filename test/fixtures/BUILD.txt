@@ -1,0 +1,17 @@
+Build from this directory using LLVM 19.1.5. No Linux sysroot, standard
+library, or execution of fixture code is needed. Use these commands:
+
+clang -target x86_64-linux-gnu -O0 -fPIC -fno-ident -fno-asynchronous-unwind-tables -c probe.c -o probe.o
+clang -target x86_64-linux-gnu -O0 -fPIC -fno-ident -fno-asynchronous-unwind-tables -c extra.c -o extra_member_with_a_long_name.o
+ld.lld -m elf_x86_64 -shared -soname libprobe.so.1 --build-id=none -o libprobe.so.1 probe.o
+ld.lld -m elf_x86_64 -shared -soname libprobe.so.1.2 --build-id=none -o libprobe.so.1.2 probe.o
+ld.lld -m elf_x86_64 -shared -s --build-id=none -o libstripped.so probe.o
+llvm-ar --format=gnu rcsD libmembers.a probe.o extra_member_with_a_long_name.o
+llvm-ar --format=gnu rcsDT libthin.a probe.o extra_member_with_a_long_name.o
+
+The shared objects intentionally leave fixture_import unresolved. The
+stripped variant retains dynamic symbols but lacks the full symbol table
+and its local_increment entry. The regular archive embeds both objects;
+the thin archive only references them and is a rejection fixture.
+
+Run both fixture suites from the project root with npm test.
